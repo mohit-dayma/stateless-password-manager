@@ -1,0 +1,22 @@
+{
+  "name": "stateless-password-manager",
+  "version": "0.1.0",
+  "description": "Zero-storage, post-quantum-safe deterministic password manager extension for Chromium",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.0.1",
+    "tldts": "^7.6.4"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.38",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "typescript": "^6.0.2"
+  }
+}
