@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stateless PM</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>Stateless PM</h1>
+      </div>
+      <button id="keyBadgeBtn" type="button" class="badge badge-btn hidden" title="Manage local 256-bit Secret Key">
+        256-bit key
+      </button>
+    </header>
+
+    <section id="setupView" class="setup hidden">
+      <p class="setup-desc">
+        Generate or import a local <strong>256-bit Secret Key</strong>. It is encrypted at rest with AES-256-GCM (Argon2id 128 MiB) using your Master Password and never leaves this device.
+      </p>
+
+      <div class="field">
+        <label for="setupMasterInput">
+          <span>Master Password (to encrypt Secret Key)</span>
+        </label>
+        <input
+          id="setupMasterInput"
+          type="password"
+          placeholder="Enter a strong master passphrase"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+      <div id="setupStrengthHint" class="strength-hint hidden" aria-live="polite"></div>
+
+      <div class="field">
+        <label for="setupMasterConfirmInput">
+          <span>Confirm Master Password</span>
+        </label>
+        <input
+          id="setupMasterConfirmInput"
+          type="password"
+          placeholder="Re-enter master passphrase"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+      <div id="setupMatchHint" class="strength-hint weak hidden" aria-live="polite"></div>
+
+      <div id="genBox" class="key-card">
+        <div class="key-card-top">
+          <span class="fp-label">New Secret Key</span>
+          <div class="key-card-actions">
+            <button id="regenKeyBtn" type="button" class="text-btn">Regenerate</button>
+            <button id="copyNewKeyBtn" type="button" class="text-btn">Copy</button>
+          </div>
+        </div>
+        <div id="newKeyDisplay" class="key-display"></div>
+        <label class="checkbox-row">
+          <input id="backupConfirm" type="checkbox" />
+          <span>I saved a backup copy of this key</span>
+        </label>
+        <button id="saveNewKeyBtn" type="button" class="btn btn-primary" disabled>
+          Encrypt &amp; Save Secret Key
+        </button>
+      </div>
+
+      <div class="divider"><span>or import from another device</span></div>
+
+      <div class="import-row">
+        <input
+          id="importKeyInput"
+          type="text"
+          placeholder="SPM2-XXXX-XXXX-..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="importKeyBtn" type="button" class="btn btn-secondary">Import</button>
+      </div>
+      <div id="setupError" class="status error hidden"></div>
+    </section>
+
+    <section id="keyPanel" class="key-card hidden">
+      <div class="key-card-top">
+        <span class="fp-label">Local 256-bit Secret Key (AES-GCM)</span>
+        <div class="key-card-actions">
+          <button id="toggleKeyRevealBtn" type="button" class="text-btn">Reveal</button>
+          <button id="copySavedKeyBtn" type="button" class="text-btn">Copy</button>
+          <button id="closeKeyPanelBtn" type="button" class="text-btn">Done</button>
+        </div>
+      </div>
+      <div id="savedKeyDisplay" class="key-display"></div>
+      <input
+        id="keyPanelMasterInput"
+        type="password"
+        placeholder="Current master password (verified before reveal, copy, or replace)"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <div class="import-row">
+        <input
+          id="replaceKeyInput"
+          type="text"
+          placeholder="Paste SPM2-... to replace key"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="replaceKeyBtn" type="button" class="btn btn-secondary">Replace</button>
+      </div>
+      <div id="keyPanelStatus" class="status hidden"></div>
+    </section>
+
+    <div id="mainView" class="main-view hidden">
+      <div id="securityWarning" class="warning hidden" role="alert"></div>
+
+      <form id="pmForm" class="form" autocomplete="off">
+      <div class="field">
+        <label for="site">
+          <span>Site</span>
+          <span id="siteHint" class="hint"></span>
+        </label>
+        <input
+          id="site"
+          type="text"
+          placeholder="github.com"
+          autocomplete="off"
+          spellcheck="false"
+          required
+        />
+      </div>
+
+      <div class="row-login-counter">
+        <div class="field field-grow">
+          <label for="login">
+            <span>Login</span>
+            <span id="loginHint" class="hint"></span>
+          </label>
+          <input
+            id="login"
+            type="text"
+            placeholder="you@example.com"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="field field-counter">
+          <label><span>#</span></label>
+          <div class="counter">
+            <button id="decCounter" type="button" class="icon-btn" aria-label="Decrease counter">−</button>
+            <span id="counterVal" class="counter-val">1</span>
+            <button id="incCounter" type="button" class="icon-btn" aria-label="Increase counter">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="master">
+          <span>Master Password</span>
+          <button id="toggleMaster" type="button" class="text-btn">Show</button>
+        </label>
+        <input
+          id="master"
+          type="password"
+          placeholder="Enter master passphrase"
+          autocomplete="off"
+          spellcheck="false"
+          required
+        />
+      </div>
+
+      <div id="strengthHint" class="strength-hint hidden" aria-live="polite"></div>
+
+      <div id="fingerprintBox" class="fingerprint hidden" aria-live="polite">
+        <span class="fp-label">Fingerprint</span>
+        <div id="fpChips" class="fp-chips"></div>
+      </div>
+
+      <div class="actions">
+        <button id="fillBtn" type="submit" class="btn btn-primary">
+          Fill
+        </button>
+        <button id="copyBtn" type="button" class="btn btn-secondary">
+          Copy
+        </button>
+      </div>
+    </form>
+
+      <section id="resultBox" class="result hidden" aria-live="polite">
+        <div class="result-top">
+          <span id="statusText" class="status"></span>
+          <button id="toggleReveal" type="button" class="text-btn">Reveal</button>
+        </div>
+        <div id="pwPreview" class="pw-preview hidden"></div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <span>Argon2id · 256-bit Key</span>
+      <span>20 chars</span>
+    </footer>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
